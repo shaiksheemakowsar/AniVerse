@@ -1,0 +1,336 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AniVerse | Your Anime Universe</title>
+<style>
+:root {
+  --bg:#090711; --panel:#141020; --card:#1b142b;
+  --purple:#9257ff; --light:#c9adff;
+  --text:#eee6ff; --muted:#a89bbd; --border:#302044;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text)}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 7%;background:#100b1b;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10;gap:15px;flex-wrap:wrap}
+.logo{color:var(--purple);font-size:27px;font-weight:900}
+nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:14px}
+nav a:hover{color:var(--light)}
+button{background:var(--purple);color:white;border:0;border-radius:10px;padding:12px 20px;cursor:pointer;font-weight:bold;transition:.3s}
+button:hover{background:#7134e6;box-shadow:0 0 20px #9257ff70;transform:translateY(-2px)}
+.hero{padding:100px 8%;min-height:440px;background:radial-gradient(ellipse at 80% 30%,#50218a55,transparent 45%),linear-gradient(120deg,#090711,#1a1030)}
+.hero h1{font-size:clamp(40px,7vw,72px);margin-bottom:18px}
+.hero h1 span,.section-title span{color:var(--purple)}
+.hero p{color:var(--muted);max-width:520px;line-height:1.8;margin-bottom:25px}
+section{padding:55px 7%}
+.section-title{font-size:27px;margin-bottom:25px}
+.search{display:flex;gap:12px;margin-bottom:30px}
+input,select{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:13px;outline:none;max-width:100%}
+input:focus,select:focus{border-color:var(--purple)}
+.search input{width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:22px}
+.anime-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:.3s;cursor:pointer;min-width:0}
+.anime-card:hover{transform:translateY(-7px);border-color:var(--purple);box-shadow:0 8px 25px #9257ff22}
+.anime-card img{width:100%;height:260px;object-fit:cover;background:#211432}
+.anime-info{padding:15px}
+.anime-info h3{margin-bottom:8px;font-size:16px}
+.anime-info p{color:var(--muted);font-size:13px;margin-bottom:12px}
+.anime-info button{width:100%}
+.anime-info select,.anime-info input{width:100%}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:22px;margin-bottom:18px}
+.panel p{color:var(--muted);margin-top:8px}
+footer{text-align:center;padding:30px;color:var(--muted);border-top:1px solid var(--border)}
+#toast{position:fixed;bottom:25px;right:25px;background:#27163e;border:1px solid var(--purple);padding:14px 22px;border-radius:10px;display:none;z-index:50;box-shadow:0 0 20px #9257ff44}
+#modal{display:none;position:fixed;inset:0;background:#000c;z-index:30;justify-content:center;align-items:center;padding:20px}
+.modal-content{background:var(--panel);border:1px solid var(--purple);border-radius:15px;padding:25px;max-width:420px;width:100%;max-height:90vh;overflow:auto}
+.modal-content img{width:100%;max-height:300px;object-fit:cover;border-radius:10px;margin:15px 0}
+@media(max-width:700px){nav a{margin-left:8px}.hero{padding:75px 7%}.search{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">✦ AniVerse</div>
+  <div>
+    <a href="#home">Home</a>
+    <a href="#discover">Discover</a>
+    <a href="#watchlist">Watchlist</a>
+    <a href="#calendar">Calendar</a>
+    <a href="#space">My Space</a>
+  </div>
+</nav>
+
+<header class="hero" id="home">
+  <h1>Enter Your <span>Anime</span><br>Universe ✦</h1>
+  <p>Discover new worlds, explore unforgettable stories, and keep all your favourite anime in one place.</p>
+  <button onclick="document.getElementById('discover').scrollIntoView()">Explore Anime ✨</button>
+</header>
+
+<section id="discover">
+  <h2 class="section-title">Discover <span>Anime</span></h2>
+  <div class="search">
+    <input id="searchInput" placeholder="Search your favourite anime...">
+    <button onclick="searchAnime()">Search</button>
+  </div>
+  <div class="grid" id="animeGrid"><p>Loading anime...</p></div>
+</section>
+
+<section id="watchlist">
+  <h2 class="section-title">My <span>Watchlist</span></h2>
+  <div id="watchlistGrid" class="grid"></div>
+</section>
+
+<section id="calendar">
+  <h2 class="section-title">Upcoming <span>Anime</span></h2>
+  <div id="calendarGrid" class="grid"><p>Loading upcoming anime...</p></div>
+</section>
+
+<section id="space">
+  <h2 class="section-title">My <span>Space</span> 🌙</h2>
+  <div class="panel">
+    <h3>Welcome to your anime space!</h3>
+    <p>Make this little corner of AniVerse yours.</p><br>
+    <input id="username" placeholder="Enter your username">
+    <button onclick="saveProfile()">Save Profile</button>
+    <p id="profileMessage"></p>
+  </div>
+</section>
+
+<footer>✦ AniVerse — Your Anime. Your Universe. ✦</footer>
+<div id="toast"></div>
+
+<div id="modal">
+  <div class="modal-content">
+    <h2 id="modalTitle"></h2>
+    <img id="modalImage" src="" alt="Anime poster">
+    <p id="modalDescription"></p><br>
+    <button onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+const API="https://graphql.anilist.co";
+const PLACEHOLDER="https://placehold.co/400x560/1b142b/c9adff?text=Anime";
+
+let animeList=[];
+let watchlist=JSON.parse(localStorage.getItem("aniverseWatchlist")||"[]");
+
+// Remove old or incomplete saved entries safely
+watchlist=watchlist.filter(a=>a&&a.id&&a.title);
+saveWatchlist();
+
+function toast(message){
+  const box=document.getElementById("toast");
+  box.textContent=message;
+  box.style.display="block";
+  clearTimeout(window.toastTimer);
+  window.toastTimer=setTimeout(()=>box.style.display="none",2500);
+}
+
+function escapeHTML(value){
+  return String(value||"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function safeImage(anime){
+  return anime?.coverImage?.large||PLACEHOLDER;
+}
+
+async function fetchAnime(search="",upcoming=false){
+  const filters=upcoming
+    ? "sort: START_DATE, status: NOT_YET_RELEASED"
+    : "sort: POPULARITY_DESC";
+
+  const query=`
+    query {
+      Page(page:1,perPage:20) {
+        media(
+          type:ANIME,
+          ${filters}
+          ${search ? `search:"${search.replace(/\\/g,"\\\\").replace(/"/g,'\\"')}"` : ""}
+        ) {
+          id
+          title { romaji english }
+          coverImage { large }
+          description(asHtml:false)
+          episodes
+          averageScore
+        }
+      }
+    }`;
+
+  const response=await fetch(API,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({query})
+  });
+
+  if(!response.ok) throw new Error("API request failed");
+  const result=await response.json();
+  if(result.errors) throw new Error(result.errors[0].message);
+  return result.data.Page.media||[];
+}
+
+function renderAnime(items,elementId){
+  const container=document.getElementById(elementId);
+
+  if(!items.length){
+    container.innerHTML="<p style='color:var(--muted)'>No anime found.</p>";
+    return;
+  }
+
+  container.innerHTML=items.map(anime=>`
+    <div class="anime-card" onclick="showDetails(${anime.id})">
+      <img src="${safeImage(anime)}" alt="Anime poster"
+           onerror="this.src='${PLACEHOLDER}'">
+      <div class="anime-info">
+        <h3>${escapeHTML(anime.title?.english||anime.title?.romaji||"Untitled Anime")}</h3>
+        <p>⭐ ${anime.averageScore?anime.averageScore/10:"N/A"} · ${anime.episodes||"?"} episodes</p>
+        <button onclick="event.stopPropagation();addToWatchlist(${anime.id})">+ Add to Watchlist</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function loadAnime(){
+  try{
+    animeList=await fetchAnime();
+    renderAnime(animeList,"animeGrid");
+  }catch(error){
+    console.error("Anime loading error:",error);
+    document.getElementById("animeGrid").innerHTML=
+      "<p style='color:var(--muted)'>Unable to load anime. Check your internet connection and refresh.</p>";
+  }
+}
+
+async function searchAnime(){
+  const query=document.getElementById("searchInput").value.trim();
+  if(!query)return toast("Enter an anime name first!");
+
+  document.getElementById("animeGrid").innerHTML="<p>Searching...</p>";
+  try{
+    animeList=await fetchAnime(query);
+    renderAnime(animeList,"animeGrid");
+  }catch(error){
+    console.error(error);
+    toast("Search failed. Please try again.");
+  }
+}
+
+function addToWatchlist(id){
+  const anime=animeList.find(a=>a.id===id);
+  if(!anime)return;
+  if(watchlist.some(a=>a.id===id))return toast("Already in your watchlist!");
+
+  watchlist.push({...anime,status:"Plan to Watch",progress:0});
+  saveWatchlist();
+  renderWatchlist();
+  toast("Added to your watchlist 💜");
+}
+
+function saveWatchlist(){
+  localStorage.setItem("aniverseWatchlist",JSON.stringify(watchlist));
+}
+
+function renderWatchlist(){
+  const container=document.getElementById("watchlistGrid");
+
+  if(!watchlist.length){
+    container.innerHTML="<p style='color:var(--muted)'>Your watchlist is empty. Discover anime to add some!</p>";
+    return;
+  }
+
+  container.innerHTML=watchlist.map(anime=>`
+    <div class="anime-card">
+      <img src="${safeImage(anime)}" alt="Anime poster"
+           onerror="this.src='${PLACEHOLDER}'">
+      <div class="anime-info">
+        <h3>${escapeHTML(anime.title?.english||anime.title?.romaji||"Untitled Anime")}</h3>
+        <p>Episodes watched: ${Number(anime.progress)||0}</p>
+        <select onchange="changeStatus(${anime.id},this.value)">
+          ${["Plan to Watch","Watching","Completed","On Hold","Dropped"].map(s=>
+            `<option value="${s}" ${anime.status===s?"selected":""}>${s}</option>`
+          ).join("")}
+        </select><br><br>
+        <input type="number" min="0" value="${Number(anime.progress)||0}"
+          aria-label="Episodes watched"
+          onchange="changeProgress(${anime.id},this.value)">
+        <br><br>
+        <button onclick="removeAnime(${anime.id})">Remove</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function changeStatus(id,status){
+  const anime=watchlist.find(a=>a.id===id);
+  if(anime)anime.status=status;
+  saveWatchlist();
+  toast("Status updated!");
+}
+
+function changeProgress(id,value){
+  const anime=watchlist.find(a=>a.id===id);
+  if(anime)anime.progress=Math.max(0,Number(value)||0);
+  saveWatchlist();
+  renderWatchlist();
+}
+
+function removeAnime(id){
+  watchlist=watchlist.filter(a=>a.id!==id);
+  saveWatchlist();
+  renderWatchlist();
+  toast("Removed from watchlist.");
+}
+
+function showDetails(id){
+  const anime=animeList.find(a=>a.id===id);
+  if(!anime)return;
+
+  document.getElementById("modalTitle").textContent=
+    anime.title?.english||anime.title?.romaji||"Anime";
+  document.getElementById("modalImage").src=safeImage(anime);
+  document.getElementById("modalDescription").textContent=
+    anime.description||"No description available.";
+  document.getElementById("modal").style.display="flex";
+}
+
+function closeModal(){
+  document.getElementById("modal").style.display="none";
+}
+
+async function loadCalendar(){
+  try{
+    const items=await fetchAnime("",true);
+    renderAnime(items,"calendarGrid");
+  }catch(error){
+    console.error("Calendar error:",error);
+    document.getElementById("calendarGrid").innerHTML=
+      "<p style='color:var(--muted)'>Unable to load upcoming anime.</p>";
+  }
+}
+
+function saveProfile(){
+  const name=document.getElementById("username").value.trim();
+  if(!name)return toast("Please enter a username.");
+
+  localStorage.setItem("aniverseUsername",name);
+  document.getElementById("profileMessage").textContent=
+    "Welcome, "+name+"! Your profile is saved 💜";
+}
+
+const savedName=localStorage.getItem("aniverseUsername");
+if(savedName){
+  document.getElementById("username").value=savedName;
+  document.getElementById("profileMessage").textContent="Welcome back, "+savedName+" 💜";
+}
+
+renderWatchlist();
+loadAnime();
+loadCalendar();
+</script>
+</body>
+</html>
